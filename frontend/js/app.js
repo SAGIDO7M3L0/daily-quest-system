@@ -435,8 +435,21 @@ $('logout-btn').addEventListener('click', handleLogout);
   const savedUser = localStorage.getItem('dqs_usuario');
   if (savedUser) {
     try {
-      state.usuario = JSON.parse(savedUser);
-      iniciarApp();
+      const usuario = JSON.parse(savedUser);
+      // Verificar que el usuario sigue existiendo en la base de datos
+      fetch(`/api/usuarios/${usuario.id}`)
+        .then(res => {
+          if (res.ok) {
+            state.usuario = usuario;
+            iniciarApp();
+          } else {
+            // El usuario no existe en DB (Render reinició), limpiar y mostrar login
+            localStorage.removeItem('dqs_usuario');
+          }
+        })
+        .catch(() => {
+          localStorage.removeItem('dqs_usuario');
+        });
     } catch {
       localStorage.removeItem('dqs_usuario');
     }
