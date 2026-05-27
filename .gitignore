@@ -1,0 +1,5 @@
+node_modules/
+backend/quest_system.db
+.env
+*.log
+.DS_Store
