@@ -71,14 +71,19 @@ async function handleLogin() {
     loginBtn.disabled = true;
 
     const usuario = await api('POST', '/usuarios', { nombre });
+
+    if (!usuario || !usuario.id) {
+      showToast('Error al crear usuario', 'error');
+      return;
+    }
+
     state.usuario = usuario;
-
-    // Guardar sesión local
     localStorage.setItem('dqs_usuario', JSON.stringify(usuario));
-
     iniciarApp();
+
   } catch (err) {
-    showToast('Error de conexión', 'error');
+    showToast('No se pudo conectar con el servidor. Intenta de nuevo.', 'error');
+    console.error('Login error:', err);
   } finally {
     loginBtn.textContent = 'INICIAR SESIÓN';
     loginBtn.disabled = false;
